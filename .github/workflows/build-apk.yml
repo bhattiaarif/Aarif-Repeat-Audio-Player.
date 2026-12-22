@@ -14,10 +14,14 @@ jobs:
     steps:
       - name: Get the repo
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Unzip the newest project zip
         run: |
-          ZIP=$(ls -t *.zip | head -n 1)
+          # The zip added or changed most recently in the repo's history
+          ZIP=$(git log --diff-filter=AM --name-only --pretty=format: -- '*.zip' | grep -v '^$' | head -n 1)
+          if [ -z "$ZIP" ] || [ ! -f "$ZIP" ]; then ZIP=$(ls *.zip | tail -n 1); fi
           echo "Using $ZIP"
           echo "ZIP_NAME=${ZIP%.zip}" >> "$GITHUB_ENV"
           mkdir project
@@ -55,4 +59,3 @@ jobs:
         with:
           name: ${{ env.ZIP_NAME }}
           path: out/*.apk
-
